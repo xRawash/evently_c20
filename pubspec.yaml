@@ -30,11 +30,23 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  intl: ^0.20.2
+  intl: any
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.5
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  fluttertoast: ^10.0.0
+  google_sign_in: ^7.0.0
+  flutter_svg: ^2.3.0
+  cloud_firestore: ^6.10.0
+  smooth_page_indicator: ^3.0.0
+  flutter_native_splash: ^2.4.8
 
 
 
@@ -49,12 +61,14 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -92,3 +106,33 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_native_splash:
+  color: "#F4F7FF"
+  image: assets/images/Evently_splash.png
+  branding: assets/images/branding.png
+  branding_mode: bottom
+  branding_bottom_padding: 48
+
+  color_dark: "#000F30"
+  image_dark: assets/images/Evently_Dark_splash.png
+  branding_dark: assets/images/Branding_dark.png
+
+  android_12:
+    color: "#F4F7FF"
+    image: assets/images/Evently_splash_a12.png
+    branding: assets/images/branding.png
+    color_dark: "#000F30"
+    image_dark: assets/images/Evently_Dark_splash_a12.png
+    branding_dark: assets/images/Branding_dark.png
+
+  fullscreen: true
+
+flutter_launcher_icons:
+      android: true
+      ios: true
+      image_path: assets/images/evently_icon.png
+      adaptive_icon_background: "#0E3A99"
+      adaptive_icon_foreground: assets/images/evently_icon_foreground.png
+      adaptive_icon_monochrome: assets/images/evently_icon_foreground.png
+      remove_alpha_ios: true

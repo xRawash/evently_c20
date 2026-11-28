@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class ThemeManager {
   static final ThemeData light = ThemeData(
+    brightness: Brightness.light,
     primaryColor: ColorsManager.darkBlue,
     appBarTheme: AppBarTheme(
       foregroundColor: ColorsManager.black,
@@ -20,8 +21,6 @@ class ThemeManager {
       type: BottomNavigationBarType.fixed,
       selectedItemColor: ColorsManager.blue,
       unselectedItemColor: ColorsManager.darkGrey,
-      // showSelectedLabels: true,
-      // showUnselectedLabels: true,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: ColorsManager.darkBlue,
@@ -107,7 +106,7 @@ class ThemeManager {
       ),
       labelLarge: TextStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
         color: ColorsManager.black,
       ),
       headlineMedium: TextStyle(
@@ -120,20 +119,31 @@ class ThemeManager {
         fontWeight: FontWeight.w500,
         color: ColorsManager.darkGrey,
       ),
-      labelMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+      labelMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w500,),
       displaySmall: TextStyle(
         color: ColorsManager.black,
         fontSize: 16,
         fontWeight: FontWeight.w500,
       ),
+      displayMedium: TextStyle(
+        color: ColorsManager.darkGrey,
+        fontSize: 16,
+        fontWeight: FontWeight.normal,
+      ),
+      displayLarge: TextStyle(
+        color: ColorsManager.blue,
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+    ),
     ),
   );
 
   static final ThemeData dark = ThemeData(
+    brightness: Brightness.dark,
     primaryColor: ColorsManager.blue,
     appBarTheme: AppBarTheme(
       foregroundColor: ColorsManager.white,
-      backgroundColor: ColorsManager.dark,
+      backgroundColor: ColorsManager.bgDark,
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontSize: 18,
@@ -141,14 +151,12 @@ class ThemeManager {
         color: ColorsManager.white,
       ),
     ),
-    scaffoldBackgroundColor: ColorsManager.dark,
+    scaffoldBackgroundColor: ColorsManager.bgDark,
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: ColorsManager.dark,
       type: BottomNavigationBarType.fixed,
       selectedItemColor: ColorsManager.blue,
       unselectedItemColor: ColorsManager.darkGrey,
-      // showSelectedLabels: true,
-      // showUnselectedLabels: true,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: ColorsManager.blue,
@@ -248,6 +256,16 @@ class ThemeManager {
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: ColorsManager.grey,
+      ),
+      displayMedium: TextStyle(
+        color: ColorsManager.grey,
+        fontSize: 16,
+        fontWeight: FontWeight.normal,
+      ),
+      displayLarge: TextStyle(
+        color: ColorsManager.blue,
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
       ),
 
       labelMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ColorsManager.white),

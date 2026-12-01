@@ -11,12 +11,18 @@ class FavViewModel extends ChangeNotifier {
   String searchQuery = '';
 
   void setSearchQuery(String query) {
-    searchQuery = query.trim().toLowerCase();
+    final normalized = query.trim().toLowerCase();
+    if (searchQuery == normalized) return;
+    searchQuery = normalized;
     notifyListeners();
   }
 
   Stream<List<EventModel>> getFavEventsStream() {
     return _eventRepository.getFavEventsRealTimeFromFireStore();
+  }
+
+  void clearSearch() {
+    searchQuery = '';
   }
 
   List<EventModel> filterEvents(List<EventModel> events) {

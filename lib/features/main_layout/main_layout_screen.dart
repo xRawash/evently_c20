@@ -1,4 +1,3 @@
-import 'package:evently_app_abbas/core/sources/colors_manager.dart';
 import 'package:evently_app_abbas/core/sources/routes_manager.dart';
 import 'package:evently_app_abbas/features/main_layout/tabs/fav/fav.dart';
 import 'package:evently_app_abbas/features/main_layout/tabs/home/home.dart';

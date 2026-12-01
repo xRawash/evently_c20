@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:evently_app_abbas/core/sources/assets_manager.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';

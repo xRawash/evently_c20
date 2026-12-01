@@ -9,6 +9,7 @@ class CustomTextFormField extends StatefulWidget {
     this.suffixIcon,
     this.controller,
     this.validator,
+    this.onChanged,
     this.lines = 1,
     this.focusNode,
   });
@@ -18,6 +19,7 @@ class CustomTextFormField extends StatefulWidget {
   final Widget? suffixIcon;
   final TextEditingController? controller;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
   final bool isObscured;
   final int lines;
   final FocusNode? focusNode;
@@ -54,6 +56,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       obscureText: isObscured,
       obscuringCharacter: '*',
       validator: widget.validator,
+      onChanged: widget.onChanged,
       controller: widget.controller,
       decoration: InputDecoration(
         prefixIcon: widget.prefixIcon,

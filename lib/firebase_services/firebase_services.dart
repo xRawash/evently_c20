@@ -142,31 +142,57 @@ class FirebaseServices {
     if (currentUser == null) return Stream.value([]);
 
     late StreamController<List<EventModel>> controller;
-    StreamSubscription? userSub;
-    StreamSubscription? eventsSub;
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? userSub;
+    final List<StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
+        eventSubs = [];
 
-    void updateFavs() async {
-      List<String> favIds = UserModel.loggedInUser?.favEvents ?? [];
+    void cancelEventSubs() {
+      for (final sub in eventSubs) {
+        sub.cancel();
+      }
+      eventSubs.clear();
+    }
+
+    void subscribeToFavEvents(List<String> favIds) {
+      cancelEventSubs();
       if (favIds.isEmpty) {
         if (!controller.isClosed) controller.add([]);
         return;
       }
 
-      List<String> queryIds =
-          favIds.length > 30 ? favIds.sublist(0, 30) : favIds;
-      try {
-        QuerySnapshot<Map<String, dynamic>> snap = await _getEventsCollectionReference()
-            .where('id', whereIn: queryIds)
-            .get();
+      const int chunkSize = 30;
+      final List<List<String>> chunks = [];
+      for (int i = 0; i < favIds.length; i += chunkSize) {
+        chunks.add(
+          favIds.sublist(
+            i,
+            i + chunkSize > favIds.length ? favIds.length : i + chunkSize,
+          ),
+        );
+      }
 
-        List<EventModel> events = snap.docs
-            .map((doc) => EventModel.fromJson(doc.data()))
-            .toList();
+      final List<List<EventModel>> chunkResults =
+          List.generate(chunks.length, (_) => []);
 
-        events.sort((a, b) => b.dateTime.compareTo(a.dateTime));
-        if (!controller.isClosed) controller.add(events);
-      } catch (e) {
-        if (!controller.isClosed) controller.addError(e);
+      for (int i = 0; i < chunks.length; i++) {
+        final int chunkIndex = i;
+        final sub = _getEventsCollectionReference()
+            .where('id', whereIn: chunks[chunkIndex])
+            .snapshots()
+            .listen(
+          (snap) {
+            chunkResults[chunkIndex] = snap.docs
+                .map((doc) => EventModel.fromJson(doc.data()))
+                .toList();
+            final allEvents = chunkResults.expand((e) => e).toList()
+              ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+            if (!controller.isClosed) controller.add(allEvents);
+          },
+          onError: (e) {
+            if (!controller.isClosed) controller.addError(e);
+          },
+        );
+        eventSubs.add(sub);
       }
     }
 
@@ -175,20 +201,21 @@ class FirebaseServices {
         userSub = _getUsersCollectionReference()
             .doc(currentUser.id)
             .snapshots()
-            .listen((userSnap) {
-          if (userSnap.exists && userSnap.data() != null) {
-            UserModel.loggedInUser = UserModel.fromJson(userSnap.data()!);
-          }
-          updateFavs();
-        });
-
-        eventsSub = _getEventsCollectionReference().snapshots().listen((_) {
-          updateFavs();
-        });
+            .listen(
+          (userSnap) {
+            if (userSnap.exists && userSnap.data() != null) {
+              UserModel.loggedInUser = UserModel.fromJson(userSnap.data()!);
+            }
+            subscribeToFavEvents(UserModel.loggedInUser?.favEvents ?? []);
+          },
+          onError: (e) {
+            if (!controller.isClosed) controller.addError(e);
+          },
+        );
       },
       onCancel: () {
         userSub?.cancel();
-        eventsSub?.cancel();
+        cancelEventSubs();
       },
     );
 

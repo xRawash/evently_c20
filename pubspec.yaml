@@ -47,6 +47,7 @@ dependencies:
   cloud_firestore: ^6.10.0
   smooth_page_indicator: ^3.0.0
   flutter_native_splash: ^2.4.8
+  google_maps_flutter: ^2.19.0
 
 
 

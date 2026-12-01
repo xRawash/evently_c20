@@ -16,11 +16,14 @@ class Favourite extends StatefulWidget {
 
 class _FavouriteState extends State<Favourite> {
   late TextEditingController _searchController;
+  late Stream<List<EventModel>> _favEventsStream;
 
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
+    final favViewModel = context.read<FavViewModel>();
+    _searchController = TextEditingController(text: favViewModel.searchQuery);
+    _favEventsStream = favViewModel.getFavEventsStream();
   }
 
   @override
@@ -42,10 +45,11 @@ class _FavouriteState extends State<Favourite> {
               controller: _searchController,
               hintText: AppLocalizations.of(context)!.searchForEvent,
               suffixIcon: const Icon(Icons.search),
+              onChanged: (value) => favViewModel.setSearchQuery(value),
             ),
             Expanded(
               child: StreamBuilder<List<EventModel>>(
-                stream: favViewModel.getFavEventsStream(),
+                stream: _favEventsStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());

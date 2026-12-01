@@ -92,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        AppLocalizations.of(context)!.alreadyHaveAnAccount,
+                        AppLocalizations.of(context)!.dontHaveAnAccount,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       CustomTextButton(

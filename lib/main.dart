@@ -24,10 +24,8 @@ void main() async {
   final eventRepo = DependencyInjection.provideEventRepository();
 
   if (FirebaseAuth.instance.currentUser != null) {
-    try {
       UserModel.loggedInUser = await authRepo
           .getCurrentUser(FirebaseAuth.instance.currentUser!.uid);
-    } catch (_) {}
   }
 
   runApp(

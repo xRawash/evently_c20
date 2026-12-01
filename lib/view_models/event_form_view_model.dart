@@ -14,16 +14,25 @@ class EventFormViewModel extends ChangeNotifier {
   TimeOfDay currentTime = TimeOfDay.now();
   CategoryModel selectedCategory = CategoryModel.categories.first;
   bool isLoading = false;
-  bool isInitialized = false;
 
-  void initForUpdate(EventModel event) {
-    if (!isInitialized) {
-      selectedCategory = event.category;
-      currentDateTime = event.dateTime;
-      currentTime = TimeOfDay.fromDateTime(event.dateTime);
-      isInitialized = true;
-      notifyListeners();
-    }
+  void reset({bool notify = false}) {
+    final now = DateTime.now();
+    currentDateTime = now;
+    currentTime = TimeOfDay.fromDateTime(now);
+    selectedCategory = CategoryModel.categories.first;
+    isLoading = false;
+    if (notify) notifyListeners();
+  }
+
+  void initForUpdate(EventModel event, {bool notify = false}) {
+    selectedCategory = CategoryModel.categories.firstWhere(
+      (c) => c.id == event.category.id,
+      orElse: () => CategoryModel.categories.first,
+    );
+    currentDateTime = event.dateTime;
+    currentTime = TimeOfDay.fromDateTime(event.dateTime);
+    isLoading = false;
+    if (notify) notifyListeners();
   }
 
   void selectCategory(CategoryModel category) {

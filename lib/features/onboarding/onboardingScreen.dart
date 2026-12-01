@@ -1,14 +1,11 @@
 import 'package:evently_app_abbas/core/sources/assets_manager.dart';
 import 'package:evently_app_abbas/core/sources/colors_manager.dart';
-import 'package:evently_app_abbas/core/sources/routes_manager.dart';
 import 'package:evently_app_abbas/core/widgets/custom_elevted_button.dart';
 import 'package:evently_app_abbas/features/onboarding/language_theme_settings.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
 import 'package:evently_app_abbas/models/onboarding_model.dart';
 import 'package:evently_app_abbas/prefs_manager/prefs_manager.dart';
-import 'package:evently_app_abbas/providers/config_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class OnboardingScreen extends StatefulWidget {

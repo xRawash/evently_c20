@@ -19,6 +19,9 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  Stream<List<EventModel>>? _eventsStream;
+  String? _streamCategoryId;
+
   @override
   Widget build(BuildContext context) {
     ConfigProvider configProvider = Provider.of<ConfigProvider>(context);
@@ -28,9 +31,15 @@ class _HomeState extends State<Home> {
       id: "0",
       name: AppLocalizations.of(context)!.all,
       icon: Icons.all_inclusive,
-      image: ImageAssets.meetingLight,
+      lightImage: ImageAssets.meetingLight,
+      darkImage: ImageAssets.meetingDark,
     );
     final currentCategory = homeViewModel.selectedCategory ?? allCategory;
+
+    if (_eventsStream == null || _streamCategoryId != currentCategory.id) {
+      _streamCategoryId = currentCategory.id;
+      _eventsStream = homeViewModel.getEventsStream(currentCategory);
+    }
 
     return SafeArea(
       child: Padding(
@@ -102,7 +111,7 @@ class _HomeState extends State<Home> {
             ),
             Expanded(
               child: StreamBuilder<List<EventModel>>(
-                stream: homeViewModel.getEventsStream(currentCategory),
+                stream: _eventsStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());

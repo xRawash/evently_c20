@@ -58,7 +58,6 @@ class LanguageThemeSettings extends StatelessWidget {
 
 class _OptionButton extends StatelessWidget {
   const _OptionButton({
-    super.key,
     this.label,
     this.icon,
     required this.onTap,

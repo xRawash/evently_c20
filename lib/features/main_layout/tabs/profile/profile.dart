@@ -4,7 +4,8 @@ import 'package:evently_app_abbas/core/sources/routes_manager.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
 import 'package:evently_app_abbas/models/user_model.dart';
 import 'package:evently_app_abbas/providers/config_provider.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:evently_app_abbas/view_models/auth_view_model.dart';
+import 'package:evently_app_abbas/view_models/fav_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -67,6 +68,9 @@ class Profile extends StatelessWidget {
                     ),
                     const Spacer(),
                     DropdownButton<String>(
+                      value: configProvider.isEnglish
+                          ? AppLocalizations.of(context)!.english
+                          : AppLocalizations.of(context)!.arabic,
                       icon: const Icon(Icons.arrow_forward_ios_outlined),
                       underline: Container(),
                       items: [
@@ -97,11 +101,14 @@ class Profile extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: InkWell(
-                  onTap: () {
-                    FirebaseAuth.instance.signOut();
-                    Navigator.pushReplacementNamed(
-                      context,
+                  onTap: () async {
+                    final nav = Navigator.of(context);
+                    final favViewModel = context.read<FavViewModel>();
+                    await context.read<AuthViewModel>().signOut();
+                    favViewModel.clearSearch();
+                    nav.pushNamedAndRemoveUntil(
                       RoutesManager.login,
+                      (route) => false,
                     );
                   },
                   child: Row(

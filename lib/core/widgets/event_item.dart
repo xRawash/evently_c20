@@ -1,10 +1,11 @@
 import 'package:evently_app_abbas/core/extensions/date_time_ex.dart';
 import 'package:evently_app_abbas/core/sources/colors_manager.dart';
 import 'package:evently_app_abbas/core/sources/routes_manager.dart';
-import 'package:evently_app_abbas/firebase_services/firebase_services.dart';
 import 'package:evently_app_abbas/models/event_model.dart';
 import 'package:evently_app_abbas/models/user_model.dart';
+import 'package:evently_app_abbas/view_models/home_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class EventItem extends StatefulWidget {
   const EventItem({super.key, required this.event});
@@ -29,7 +30,10 @@ class _EventItemState extends State<EventItem> {
         decoration: BoxDecoration(
           image: DecorationImage(
             fit: BoxFit.fill,
-            image: AssetImage(widget.event.category.image),
+            image: AssetImage(
+              widget.event.category
+                  .imageForBrightness(Theme.of(context).brightness),
+            ),
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: ColorsManager.grey, width: 1),
@@ -62,12 +66,10 @@ class _EventItemState extends State<EventItem> {
                       ),
                       InkWell(
                         onTap: () async {
-                          if (isFavourite) {
-                            await FirebaseServices.removeEventFromFav(widget.event);
-                          } else {
-                            await FirebaseServices.addEventToFav(widget.event);
-                          }
-                          setState(() {});
+                          await context
+                              .read<HomeViewModel>()
+                              .toggleFavorite(widget.event);
+                          if (mounted) setState(() {});
                         },
                         child: Icon(
                           isFavourite ? Icons.favorite_outlined : Icons.favorite_outline,

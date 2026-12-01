@@ -87,6 +87,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyHaveAnAccount => 'Already have an account? ';
 
   @override
+  String get dontHaveAnAccount => 'Don\'t have an account? ';
+
+  @override
   String get login => 'Login';
 
   @override

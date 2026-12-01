@@ -1,29 +1,69 @@
 import 'package:evently_app_abbas/core/sources/assets_manager.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
-import 'package:evently_app_abbas/providers/config_provider.dart';
+import 'package:evently_app_abbas/prefs_manager/prefs_manager.dart';
 import 'package:flutter/material.dart';
 
-class CategoryModel{
+class CategoryModel {
   String id;
   String name;
   IconData icon;
-  String image;
-  CategoryModel({required this.id, required this.name, required this.icon, required this.image});
+  String lightImage;
+  String darkImage;
+
+  CategoryModel({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.lightImage,
+    String? darkImage,
+  }) : darkImage = darkImage ?? lightImage;
+
+  String imageForBrightness(Brightness brightness) =>
+      brightness == Brightness.dark ? darkImage : lightImage;
+
+  String get image =>
+      PrefsManager.getSavedTheme() == ThemeMode.dark ? darkImage : lightImage;
+
   static List<CategoryModel> get categories {
-    bool isDark = ConfigProvider().isDark ;
-    AppLocalizations? l10n = lookupAppLocalizations(ConfigProvider().locale);
+    final Locale locale = Locale(PrefsManager.getSavedLanguage() ?? 'en');
+    final AppLocalizations l10n = lookupAppLocalizations(locale);
 
     return [
-      CategoryModel(id: '1', name: l10n.sports, icon: Icons.sports_football,
-          image: isDark ? ImageAssets.sportDark : ImageAssets.sportLight),
-      CategoryModel(id: '2', name: l10n.bookClub, icon: Icons.bookmark_add_rounded,
-          image: isDark ? ImageAssets.bookClubDark : ImageAssets.bookClubLight),
-      CategoryModel(id: '3', name: l10n.birthday, icon: Icons.cake_outlined,
-          image: isDark ? ImageAssets.birthdayDark : ImageAssets.birthdayLight),
-      CategoryModel(id: '4', name: l10n.meeting, icon: Icons.laptop_chromebook,
-          image: isDark ? ImageAssets.meetingDark : ImageAssets.meetingLight),
-      CategoryModel(id: '5', name: l10n.exhibition, icon: Icons.water_drop_rounded,
-          image: isDark ? ImageAssets.exhibitionDark : ImageAssets.exhibitionLight),
+      CategoryModel(
+        id: '1',
+        name: l10n.sports,
+        icon: Icons.sports_football,
+        lightImage: ImageAssets.sportLight,
+        darkImage: ImageAssets.sportDark,
+      ),
+      CategoryModel(
+        id: '2',
+        name: l10n.bookClub,
+        icon: Icons.bookmark_add_rounded,
+        lightImage: ImageAssets.bookClubLight,
+        darkImage: ImageAssets.bookClubDark,
+      ),
+      CategoryModel(
+        id: '3',
+        name: l10n.birthday,
+        icon: Icons.cake_outlined,
+        lightImage: ImageAssets.birthdayLight,
+        darkImage: ImageAssets.birthdayDark,
+      ),
+      CategoryModel(
+        id: '4',
+        name: l10n.meeting,
+        icon: Icons.laptop_chromebook,
+        lightImage: ImageAssets.meetingLight,
+        darkImage: ImageAssets.meetingDark,
+      ),
+      CategoryModel(
+        id: '5',
+        name: l10n.exhibition,
+        icon: Icons.water_drop_rounded,
+        lightImage: ImageAssets.exhibitionLight,
+        darkImage: ImageAssets.exhibitionDark,
+      ),
     ];
   }
 }

@@ -23,6 +23,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   late TextEditingController descriptionController;
   late FocusNode titleFocusNode;
   late FocusNode descriptionFocusNode;
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -31,6 +32,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     descriptionController = TextEditingController();
     titleFocusNode = FocusNode();
     descriptionFocusNode = FocusNode();
+    context.read<EventFormViewModel>().reset(notify: false);
   }
 
   @override
@@ -59,96 +61,116 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         appBar: AppBar(title: Text(AppLocalizations.of(context)!.addEvent)),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: ColorsManager.grey, width: 2),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  clipBehavior: Clip.hardEdge,
-                  child: Image.asset(eventFormViewModel.selectedCategory.image),
-                ),
-              ),
-              const SizedBox(height: 16),
-              CustomTabBar(
-                categories: CategoryModel.categories,
-                initialCategory: eventFormViewModel.selectedCategory,
-                selectedBgColor: ColorsManager.darkBlue,
-                selectedFgColor: ColorsManager.white,
-                unSelectedBgColor: ColorsManager.white,
-                unSelectedFgColor: ColorsManager.black,
-                onSelectedCategoryClicked: (category) {
-                  _unfocusAll();
-                  eventFormViewModel.selectCategory(category);
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context)!.title,
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              const SizedBox(height: 8),
-              CustomTextFormField(
-                hintText: AppLocalizations.of(context)!.eventTitle,
-                controller: titleController,
-                focusNode: titleFocusNode,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context)!.description,
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-              const SizedBox(height: 8),
-              CustomTextFormField(
-                hintText: AppLocalizations.of(context)!.eventDescription,
-                lines: 4,
-                controller: descriptionController,
-                focusNode: descriptionFocusNode,
-              ),
-              const SizedBox(height: 16),
-              Row(
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.date_range_outlined),
-                  const SizedBox(width: 8),
-                  Text(
-                    eventFormViewModel.currentDateTime.toFormattedDate,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const Spacer(),
-                  CustomTextButton(
-                    text: AppLocalizations.of(context)!.chooseDate,
-                    onTap: () => _chooseEventDate(eventFormViewModel),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Icon(Icons.access_time),
-                  const SizedBox(width: 8),
-                  Text(
-                    eventFormViewModel.currentDateTime.toFormattedTime,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const Spacer(),
-                  CustomTextButton(
-                    text: AppLocalizations.of(context)!.chooseTime,
-                    onTap: () => _chooseEventTime(eventFormViewModel),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              eventFormViewModel.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : CustomElevatedButton(
-                      title: AppLocalizations.of(context)!.addEvent,
-                      onPress: () => _addEvent(eventFormViewModel),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: ColorsManager.grey, width: 2),
                     ),
-            ],
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      clipBehavior: Clip.hardEdge,
+                      child: Image.asset(
+                        eventFormViewModel.selectedCategory
+                            .imageForBrightness(Theme.of(context).brightness),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  CustomTabBar(
+                    categories: CategoryModel.categories,
+                    initialCategory: eventFormViewModel.selectedCategory,
+                    selectedBgColor: ColorsManager.darkBlue,
+                    selectedFgColor: ColorsManager.white,
+                    unSelectedBgColor: ColorsManager.white,
+                    unSelectedFgColor: ColorsManager.black,
+                    onSelectedCategoryClicked: (category) {
+                      _unfocusAll();
+                      eventFormViewModel.selectCategory(category);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(context)!.title,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  CustomTextFormField(
+                    hintText: AppLocalizations.of(context)!.eventTitle,
+                    controller: titleController,
+                    focusNode: titleFocusNode,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Title is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(context)!.description,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  CustomTextFormField(
+                    hintText: AppLocalizations.of(context)!.eventDescription,
+                    lines: 4,
+                    controller: descriptionController,
+                    focusNode: descriptionFocusNode,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Description is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Icon(Icons.date_range_outlined),
+                      const SizedBox(width: 8),
+                      Text(
+                        eventFormViewModel.currentDateTime.toFormattedDate,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                      const Spacer(),
+                      CustomTextButton(
+                        text: AppLocalizations.of(context)!.chooseDate,
+                        onTap: () => _chooseEventDate(eventFormViewModel),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time),
+                      const SizedBox(width: 8),
+                      Text(
+                        eventFormViewModel.currentDateTime.toFormattedTime,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                      const Spacer(),
+                      CustomTextButton(
+                        text: AppLocalizations.of(context)!.chooseTime,
+                        onTap: () => _chooseEventTime(eventFormViewModel),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  eventFormViewModel.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : CustomElevatedButton(
+                          title: AppLocalizations.of(context)!.addEvent,
+                          onPress: () => _addEvent(eventFormViewModel),
+                        ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -185,6 +207,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
   void _addEvent(EventFormViewModel viewModel) async {
     _unfocusAll();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
     final navigator = Navigator.of(context);
     bool success = await viewModel.createEvent(
       title: titleController.text,

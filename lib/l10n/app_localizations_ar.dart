@@ -87,6 +87,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alreadyHaveAnAccount => 'لديك حساب بالفعل؟ ';
 
   @override
+  String get dontHaveAnAccount => 'ليس لديك حساب؟ ';
+
+  @override
   String get login => 'تسجيل الدخول';
 
   @override

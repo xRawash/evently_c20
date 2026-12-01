@@ -24,6 +24,9 @@ class _EventDetailsState extends State<EventDetails> {
     EventFormViewModel eventFormViewModel =
         Provider.of<EventFormViewModel>(context);
     bool isOwner = event.ownerId == (UserModel.loggedInUser?.id ?? '');
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? ColorsManager.dark : Colors.white;
+    final iconBgColor = isDark ? ColorsManager.bgDark : Colors.grey[200];
 
     return Scaffold(
       appBar: AppBar(
@@ -37,7 +40,7 @@ class _EventDetailsState extends State<EventDetails> {
             ? [
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: IconButton(
@@ -49,7 +52,8 @@ class _EventDetailsState extends State<EventDetails> {
                       );
                     },
                     style: IconButton.styleFrom(
-                      foregroundColor: ColorsManager.darkBlue,
+                      foregroundColor:
+                          isDark ? ColorsManager.blue : ColorsManager.darkBlue,
                     ),
                     icon: const Icon(Icons.mode_edit_outline_outlined),
                   ),
@@ -57,7 +61,7 @@ class _EventDetailsState extends State<EventDetails> {
                 const SizedBox(width: 8),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: IconButton(
@@ -93,7 +97,12 @@ class _EventDetailsState extends State<EventDetails> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image(image: AssetImage(event.category.image)),
+                child: Image(
+                  image: AssetImage(
+                    event.category
+                        .imageForBrightness(Theme.of(context).brightness),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
               Text(event.title, style: Theme.of(context).textTheme.titleMedium),
@@ -101,15 +110,18 @@ class _EventDetailsState extends State<EventDetails> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: surfaceColor,
                   borderRadius: BorderRadius.circular(16),
+                  border: isDark
+                      ? Border.all(color: ColorsManager.darkBlue, width: 1)
+                      : null,
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
+                        color: iconBgColor,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Icon(Icons.calendar_month_rounded),
@@ -143,8 +155,11 @@ class _EventDetailsState extends State<EventDetails> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: surfaceColor,
                   borderRadius: BorderRadius.circular(16),
+                  border: isDark
+                      ? Border.all(color: ColorsManager.darkBlue, width: 1)
+                      : null,
                 ),
                 child: Text(
                   event.description,

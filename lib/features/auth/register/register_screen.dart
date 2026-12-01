@@ -182,7 +182,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     if (success) {
       _showToast('Account created successfully');
-      Navigator.pushReplacementNamed(context, RoutesManager.login);
+      Navigator.pushReplacementNamed(context, RoutesManager.mainLayout);
     } else if (authViewModel.errorMessage != null) {
       _showToast(authViewModel.errorMessage!);
     }

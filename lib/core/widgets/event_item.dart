@@ -1,27 +1,31 @@
 import 'package:evently_app_abbas/core/extensions/date_time_ex.dart';
 import 'package:evently_app_abbas/core/sources/colors_manager.dart';
 import 'package:evently_app_abbas/core/sources/routes_manager.dart';
-import 'package:evently_app_abbas/firebase_services/firebase_services.dart';
-import 'package:evently_app_abbas/models/event_model.dart';
-import 'package:evently_app_abbas/models/user_model.dart';
+import 'package:evently_app_abbas/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:evently_app_abbas/features/events/data/models/category_model.dart';
+import 'package:evently_app_abbas/features/events/domain/entities/event_entity.dart';
+import 'package:evently_app_abbas/features/main_layout/presentation/cubit/home_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class EventItem extends StatefulWidget {
+class EventItem extends StatelessWidget {
   const EventItem({super.key, required this.event});
-  final EventModel event;
 
-  @override
-  State<EventItem> createState() => _EventItemState();
-}
+  final EventEntity event;
 
-class _EventItemState extends State<EventItem> {
   @override
   Widget build(BuildContext context) {
-    bool isFavourite = UserModel.loggedInUser?.favEvents.contains(widget.event.id) ?? false;
+    final user = context.select((AuthCubit cubit) => cubit.state.user);
+    final bool isFavourite = user?.favEvents.contains(event.id) ?? false;
+    final category = CategoryModel.fromId(event.categoryId);
 
     return InkWell(
       onTap: () {
-        Navigator.pushNamed(context, RoutesManager.eventDetails, arguments: widget.event);
+        Navigator.pushNamed(
+          context,
+          RoutesManager.eventDetails,
+          arguments: event,
+        );
       },
       child: Container(
         width: double.infinity,
@@ -29,7 +33,9 @@ class _EventItemState extends State<EventItem> {
         decoration: BoxDecoration(
           image: DecorationImage(
             fit: BoxFit.fill,
-            image: AssetImage(widget.event.category.image),
+            image: AssetImage(
+              category.imageForBrightness(Theme.of(context).brightness),
+            ),
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: ColorsManager.grey, width: 1),
@@ -43,7 +49,7 @@ class _EventItemState extends State<EventItem> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Text(
-                    widget.event.dateTime.showMonthWeekDay,
+                    event.dateTime.showMonthWeekDay,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ),
@@ -56,27 +62,26 @@ class _EventItemState extends State<EventItem> {
                     children: [
                       Expanded(
                         child: Text(
-                          widget.event.title,
+                          event.title,
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                       ),
                       InkWell(
-                        onTap: () async {
-                          if (isFavourite) {
-                            await FirebaseServices.removeEventFromFav(widget.event);
-                          } else {
-                            await FirebaseServices.addEventToFav(widget.event);
-                          }
-                          setState(() {});
-                        },
+                        onTap: () => context.read<HomeCubit>().toggleFavorite(
+                              userId: user?.id ?? '',
+                              eventId: event.id,
+                              isCurrentlyFavorite: isFavourite,
+                            ),
                         child: Icon(
-                          isFavourite ? Icons.favorite_outlined : Icons.favorite_outline,
+                          isFavourite
+                              ? Icons.favorite_outlined
+                              : Icons.favorite_outline,
                         ),
                       ),
                     ],
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:evently_app_abbas/models/category_model.dart';
+import 'package:evently_app_abbas/features/events/data/models/category_model.dart';
 import 'package:flutter/material.dart';
 
 class CustomTabItem extends StatelessWidget {

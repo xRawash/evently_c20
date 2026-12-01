@@ -87,6 +87,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alreadyHaveAnAccount => 'لديك حساب بالفعل؟ ';
 
   @override
+  String get dontHaveAnAccount => 'ليس لديك حساب؟ ';
+
+  @override
   String get login => 'تسجيل الدخول';
 
   @override
@@ -161,4 +164,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editEvent => 'تعديل الحدث';
+
+  @override
+  String get map => 'الخريطة';
+
+  @override
+  String get eventLocation => 'الموقع';
+
+  @override
+  String get chooseEventLocation => 'اختر موقع الحدث';
+
+  @override
+  String get confirmLocation => 'تأكيد الموقع';
+
+  @override
+  String get getDirections => 'الاتجاهات';
+
+  @override
+  String get tapToSelectLocation => 'اضغط على الخريطة لتحديد الموقع';
+
+  @override
+  String get locationNotSpecified => 'الموقع غير محدد';
+
+  @override
+  String get address => 'العنوان بالتفصيل';
+
+  @override
+  String get eventAddress => 'أدخل عنوان الحدث';
 }

@@ -1,14 +1,19 @@
-import 'package:evently_app_abbas/features/auth/login/login_screen.dart';
-import 'package:evently_app_abbas/features/auth/register/register_screen.dart';
-import 'package:evently_app_abbas/features/create_event/create_event_screen.dart';
-import 'package:evently_app_abbas/features/event_details/event_details.dart';
-import 'package:evently_app_abbas/features/main_layout/main_layout_screen.dart';
-import 'package:evently_app_abbas/features/onboarding/onboardingScreen.dart';
+import 'package:evently_app_abbas/core/di/dependency_injection.dart';
+import 'package:evently_app_abbas/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:evently_app_abbas/features/auth/presentation/pages/login_screen.dart';
+import 'package:evently_app_abbas/features/auth/presentation/pages/register_screen.dart';
+import 'package:evently_app_abbas/features/events/presentation/pages/create_event_screen.dart';
+import 'package:evently_app_abbas/features/events/presentation/cubit/event_form_cubit.dart';
+import 'package:evently_app_abbas/features/events/presentation/pages/event_details.dart';
+import 'package:evently_app_abbas/features/main_layout/presentation/pages/main_layout_screen.dart';
+import 'package:evently_app_abbas/features/main_layout/presentation/cubit/fav_cubit.dart';
+import 'package:evently_app_abbas/features/main_layout/presentation/cubit/home_cubit.dart';
+import 'package:evently_app_abbas/features/onboarding/presentation/pages/onboarding_screen.dart';
+import 'package:evently_app_abbas/features/events/presentation/pages/update_event.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../features/update_event/update_event.dart';
-
-class RoutesManager{
+class RoutesManager {
   static const String register = '/register';
   static const String login = '/login';
   static const String mainLayout = '/mainLayout';
@@ -17,30 +22,56 @@ class RoutesManager{
   static const String eventDetails = '/eventDetails';
   static const String updateEvent = '/updateEvent';
 
-  static Route? getRoute(RouteSettings settings){
-    switch(settings.name){
-      case register:{
-        return CupertinoPageRoute(builder: (context)=>RegisterScreen());
-      }
-      case login:{
-        return CupertinoPageRoute(builder: (context)=>LoginScreen());
-      }case mainLayout: {
-        return CupertinoPageRoute(builder: (context)=>MainLayoutScreen());
-      }
-      case createEvent: {
-        return CupertinoPageRoute(builder: (context)=>CreateEventScreen());
-      }case onboarding : {
-        return CupertinoPageRoute(builder: (context)=>OnboardingScreen());
-      }case eventDetails : {
-        return CupertinoPageRoute(builder: (context)=>EventDetails(), settings: settings);
-      }
-      case updateEvent : {
-        return CupertinoPageRoute(builder: (context)=>UpdateEvent(), settings: settings);
-      }
-      default:{
+  static Route? getRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case register:
+        return CupertinoPageRoute(builder: (_) => const RegisterScreen());
+      case login:
+        return CupertinoPageRoute(builder: (_) => const LoginScreen());
+      case mainLayout:
+        return CupertinoPageRoute(
+          builder: (context) {
+            final userId = context.read<AuthCubit>().state.user?.id ?? '';
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (_) => getIt<HomeCubit>()..loadEvents(),
+                ),
+                BlocProvider(
+                  create: (_) => getIt<FavCubit>()..loadFavEvents(userId),
+                ),
+              ],
+              child: const MainLayoutScreen(),
+            );
+          },
+        );
+      case createEvent:
+        return CupertinoPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<EventFormCubit>(),
+            child: const CreateEventScreen(),
+          ),
+        );
+      case onboarding:
+        return CupertinoPageRoute(builder: (_) => const OnboardingScreen());
+      case eventDetails:
+        return CupertinoPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<EventFormCubit>(),
+            child: const EventDetails(),
+          ),
+          settings: settings,
+        );
+      case updateEvent:
+        return CupertinoPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<EventFormCubit>(),
+            child: const UpdateEvent(),
+          ),
+          settings: settings,
+        );
+      default:
         return null;
-    }
-
     }
   }
 }

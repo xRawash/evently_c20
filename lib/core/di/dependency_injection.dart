@@ -1,30 +1,23 @@
-import 'package:evently_app_abbas/data_sources/contracts/auth_data_source.dart';
-import 'package:evently_app_abbas/data_sources/contracts/event_data_source.dart';
-import 'package:evently_app_abbas/data_sources/firestore_impl/auth_firestore_data_source_impl.dart';
-import 'package:evently_app_abbas/data_sources/firestore_impl/event_firestore_data_source_impl.dart';
-import 'package:evently_app_abbas/repositories/contracts/auth_repository.dart';
-import 'package:evently_app_abbas/repositories/contracts/event_repository.dart';
-import 'package:evently_app_abbas/repositories/impl/auth_repository_impl.dart';
-import 'package:evently_app_abbas/repositories/impl/event_repository_impl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:evently_app_abbas/core/di/dependency_injection.config.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:injectable/injectable.dart';
 
-class DependencyInjection {
-  static AuthDataSource provideAuthDataSource() {
-    return AuthFirestoreDataSourceImpl();
-  }
+final GetIt getIt = GetIt.instance;
 
-  static EventDataSource provideEventDataSource() {
-    return EventFirestoreDataSourceImpl();
-  }
+@InjectableInit()
+void configureDependencies() => getIt.init();
 
-  static AuthRepository provideAuthRepository() {
-    return AuthRepositoryImpl(
-      authDataSource: provideAuthDataSource(),
-    );
-  }
+@module
+abstract class FirebaseModule {
+  @lazySingleton
+  FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
 
-  static EventRepository provideEventRepository() {
-    return EventRepositoryImpl(
-      eventDataSource: provideEventDataSource(),
-    );
-  }
+  @lazySingleton
+  FirebaseFirestore get firebaseFirestore => FirebaseFirestore.instance;
+
+  @lazySingleton
+  GoogleSignIn get googleSignIn => GoogleSignIn.instance;
 }

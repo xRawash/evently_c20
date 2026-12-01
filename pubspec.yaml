@@ -47,11 +47,15 @@ dependencies:
   cloud_firestore: ^6.10.0
   smooth_page_indicator: ^3.0.0
   flutter_native_splash: ^2.4.8
-  google_maps_flutter: ^2.19.0
   flutter_bloc: ^9.1.2
   get_it: ^9.3.0
   injectable: ^3.0.0
   equatable: ^3.0.0
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+  url_launcher: ^6.3.3
 
 
 

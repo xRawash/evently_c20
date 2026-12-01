@@ -4,6 +4,7 @@ import 'package:evently_app_abbas/features/main_layout/presentation/cubit/home_c
 import 'package:evently_app_abbas/features/main_layout/presentation/cubit/home_state.dart';
 import 'package:evently_app_abbas/features/main_layout/presentation/pages/tabs/fav/fav.dart';
 import 'package:evently_app_abbas/features/main_layout/presentation/pages/tabs/home/home.dart';
+import 'package:evently_app_abbas/features/main_layout/presentation/pages/tabs/map/map_tab.dart';
 import 'package:evently_app_abbas/features/main_layout/presentation/pages/tabs/profile/profile.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
   int tappedIndex = 0;
   final List<Widget> tabs = const [
     Home(),
+    MapTab(),
     Favourite(),
     Profile(),
   ];
@@ -69,13 +71,19 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
         ),
         BottomNavigationBarItem(
           icon: Icon(
-            tappedIndex == 1 ? Icons.favorite : Icons.favorite_border,
+            tappedIndex == 1 ? Icons.location_on : Icons.location_on_outlined,
+          ),
+          label: AppLocalizations.of(context)!.map,
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(
+            tappedIndex == 2 ? Icons.favorite : Icons.favorite_border,
           ),
           label: AppLocalizations.of(context)!.fav,
         ),
         BottomNavigationBarItem(
           icon: Icon(
-            tappedIndex == 2 ? Icons.person_2 : Icons.person_2_outlined,
+            tappedIndex == 3 ? Icons.person_2 : Icons.person_2_outlined,
           ),
           label: AppLocalizations.of(context)!.profile,
         ),

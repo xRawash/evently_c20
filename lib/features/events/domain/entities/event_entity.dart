@@ -7,6 +7,11 @@ class EventEntity extends Equatable {
   final String title;
   final String description;
   final DateTime dateTime;
+  final double? latitude;
+  final double? longitude;
+  final String? city;
+  final String? country;
+  final String? address;
 
   const EventEntity({
     required this.id,
@@ -15,7 +20,29 @@ class EventEntity extends Equatable {
     required this.title,
     required this.description,
     required this.dateTime,
+    this.latitude,
+    this.longitude,
+    this.city,
+    this.country,
+    this.address,
   });
+
+  bool get hasLocation => latitude != null && longitude != null;
+
+  String? get formattedLocation {
+    if (address != null && address!.trim().isNotEmpty) {
+      return address!.trim();
+    }
+    final parts = [city, country]
+        .where((e) => e != null && e.trim().isNotEmpty)
+        .cast<String>()
+        .toList();
+    if (parts.isNotEmpty) return parts.join(', ');
+    if (hasLocation) {
+      return '${latitude!.toStringAsFixed(4)}, ${longitude!.toStringAsFixed(4)}';
+    }
+    return null;
+  }
 
   EventEntity copyWith({
     String? id,
@@ -24,6 +51,11 @@ class EventEntity extends Equatable {
     String? title,
     String? description,
     DateTime? dateTime,
+    double? latitude,
+    double? longitude,
+    String? city,
+    String? country,
+    String? address,
   }) {
     return EventEntity(
       id: id ?? this.id,
@@ -32,6 +64,11 @@ class EventEntity extends Equatable {
       title: title ?? this.title,
       description: description ?? this.description,
       dateTime: dateTime ?? this.dateTime,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      city: city ?? this.city,
+      country: country ?? this.country,
+      address: address ?? this.address,
     );
   }
 
@@ -43,5 +80,10 @@ class EventEntity extends Equatable {
         title,
         description,
         dateTime,
+        latitude,
+        longitude,
+        city,
+        country,
+        address,
       ];
 }

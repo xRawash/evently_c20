@@ -50,5 +50,14 @@
   "skip": "Skip",
   "updateEvent": "Update Event",
   "eventDetails": "Event Details",
-  "editEvent": "Edit Event"
+  "editEvent": "Edit Event",
+  "map": "Map",
+  "eventLocation": "Location",
+  "chooseEventLocation": "Choose Event Location",
+  "confirmLocation": "Confirm Location",
+  "getDirections": "Directions",
+  "tapToSelectLocation": "Tap on map to select location",
+  "locationNotSpecified": "Location not specified",
+  "address": "Address",
+  "eventAddress": "Enter event address"
 }

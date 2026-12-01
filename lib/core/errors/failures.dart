@@ -25,6 +25,10 @@ class CancelledFailure extends Failure {
   const CancelledFailure([super.message = 'Sign-in cancelled']);
 }
 
+class LocationFailure extends Failure {
+  const LocationFailure(super.message);
+}
+
 sealed class Result<T> {
   const Result();
 }

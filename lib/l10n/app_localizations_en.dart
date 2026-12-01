@@ -164,4 +164,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editEvent => 'Edit Event';
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get eventLocation => 'Location';
+
+  @override
+  String get chooseEventLocation => 'Choose Event Location';
+
+  @override
+  String get confirmLocation => 'Confirm Location';
+
+  @override
+  String get getDirections => 'Directions';
+
+  @override
+  String get tapToSelectLocation => 'Tap on map to select location';
+
+  @override
+  String get locationNotSpecified => 'Location not specified';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get eventAddress => 'Enter event address';
 }

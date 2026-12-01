@@ -8,6 +8,11 @@ class EventModel extends EventEntity {
     required super.title,
     required super.description,
     required super.dateTime,
+    super.latitude,
+    super.longitude,
+    super.city,
+    super.country,
+    super.address,
   });
 
   factory EventModel.fromEntity(EventEntity entity) {
@@ -18,6 +23,11 @@ class EventModel extends EventEntity {
       title: entity.title,
       description: entity.description,
       dateTime: entity.dateTime,
+      latitude: entity.latitude,
+      longitude: entity.longitude,
+      city: entity.city,
+      country: entity.country,
+      address: entity.address,
     );
   }
 
@@ -30,6 +40,11 @@ class EventModel extends EventEntity {
       description: json['description'] as String? ?? '',
       dateTime:
           DateTime.tryParse(json['dateTime'] as String? ?? '') ?? DateTime.now(),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      city: json['city'] as String?,
+      country: json['country'] as String?,
+      address: json['address'] as String?,
     );
   }
 
@@ -41,6 +56,11 @@ class EventModel extends EventEntity {
       'title': title,
       'description': description,
       'dateTime': dateTime.toIso8601String(),
+      'latitude': latitude,
+      'longitude': longitude,
+      'city': city,
+      'country': country,
+      'address': address,
     };
   }
 }

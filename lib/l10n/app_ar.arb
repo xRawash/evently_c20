@@ -50,5 +50,14 @@
   "skip": "تخطي",
   "updateEvent": "تعديل الحدث",
   "eventDetails": "تفاصيل الحدث",
-  "editEvent": "تعديل الحدث"
+  "editEvent": "تعديل الحدث",
+  "map": "الخريطة",
+  "eventLocation": "الموقع",
+  "chooseEventLocation": "اختر موقع الحدث",
+  "confirmLocation": "تأكيد الموقع",
+  "getDirections": "الاتجاهات",
+  "tapToSelectLocation": "اضغط على الخريطة لتحديد الموقع",
+  "locationNotSpecified": "الموقع غير محدد",
+  "address": "العنوان بالتفصيل",
+  "eventAddress": "أدخل عنوان الحدث"
 }

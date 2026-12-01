@@ -4,6 +4,7 @@ import 'package:evently_app_abbas/features/events/domain/use_cases/create_event_
 import 'package:evently_app_abbas/features/events/domain/use_cases/delete_event_use_case.dart';
 import 'package:evently_app_abbas/features/events/domain/use_cases/update_event_use_case.dart';
 import 'package:evently_app_abbas/features/events/presentation/cubit/event_form_state.dart';
+import 'package:evently_app_abbas/features/maps/domain/entities/location_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -26,9 +27,18 @@ class EventFormCubit extends Cubit<EventFormState> {
         );
 
   void initForUpdate(EventEntity event) {
+    final location = event.hasLocation
+        ? LocationEntity(
+            latitude: event.latitude!,
+            longitude: event.longitude!,
+            city: event.city,
+            country: event.country,
+          )
+        : null;
     emit(state.copyWith(
       selectedCategoryId: event.categoryId,
       dateTime: event.dateTime,
+      location: location,
       status: EventFormStatus.initial,
       clearSuccess: true,
       clearError: true,
@@ -58,16 +68,22 @@ class EventFormCubit extends Cubit<EventFormState> {
     ));
   }
 
+  void setLocation(LocationEntity location) {
+    emit(state.copyWith(location: location));
+  }
+
   Future<void> createEvent({
     required String ownerId,
     required String title,
     required String description,
+    String? address,
   }) async {
     emit(state.copyWith(
       status: EventFormStatus.loading,
       clearSuccess: true,
       clearError: true,
     ));
+    final trimmedAddress = address?.trim();
     final event = EventEntity(
       id: '',
       ownerId: ownerId,
@@ -75,6 +91,13 @@ class EventFormCubit extends Cubit<EventFormState> {
       title: title.trim(),
       description: description.trim(),
       dateTime: state.dateTime,
+      latitude: state.location?.latitude,
+      longitude: state.location?.longitude,
+      city: state.location?.city,
+      country: state.location?.country,
+      address: (trimmedAddress != null && trimmedAddress.isNotEmpty)
+          ? trimmedAddress
+          : null,
     );
 
     final result = await _createEventUseCase(event);
@@ -96,17 +119,26 @@ class EventFormCubit extends Cubit<EventFormState> {
     required EventEntity originalEvent,
     required String title,
     required String description,
+    String? address,
   }) async {
     emit(state.copyWith(
       status: EventFormStatus.loading,
       clearSuccess: true,
       clearError: true,
     ));
+    final trimmedAddress = address?.trim();
     final updatedEvent = originalEvent.copyWith(
       title: title.trim(),
       description: description.trim(),
       categoryId: state.selectedCategoryId,
       dateTime: state.dateTime,
+      latitude: state.location?.latitude,
+      longitude: state.location?.longitude,
+      city: state.location?.city,
+      country: state.location?.country,
+      address: (trimmedAddress != null && trimmedAddress.isNotEmpty)
+          ? trimmedAddress
+          : null,
     );
 
     final result = await _updateEventUseCase(updatedEvent);

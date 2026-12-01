@@ -1,5 +1,6 @@
 import 'package:evently_app_abbas/core/extensions/date_time_ex.dart';
 import 'package:evently_app_abbas/core/sources/colors_manager.dart';
+import 'package:evently_app_abbas/core/sources/routes_manager.dart';
 import 'package:evently_app_abbas/core/utils/toast_helper.dart';
 import 'package:evently_app_abbas/core/widgets/custom_elevted_button.dart';
 import 'package:evently_app_abbas/core/widgets/custom_tab_bar.dart';
@@ -9,6 +10,7 @@ import 'package:evently_app_abbas/features/auth/presentation/cubit/auth_cubit.da
 import 'package:evently_app_abbas/features/events/data/models/category_model.dart';
 import 'package:evently_app_abbas/features/events/presentation/cubit/event_form_cubit.dart';
 import 'package:evently_app_abbas/features/events/presentation/cubit/event_form_state.dart';
+import 'package:evently_app_abbas/features/maps/domain/entities/location_entity.dart';
 import 'package:evently_app_abbas/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,8 +25,10 @@ class CreateEventScreen extends StatefulWidget {
 class _CreateEventScreenState extends State<CreateEventScreen> {
   late TextEditingController titleController;
   late TextEditingController descriptionController;
+  late TextEditingController addressController;
   late FocusNode titleFocusNode;
   late FocusNode descriptionFocusNode;
+  late FocusNode addressFocusNode;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
@@ -32,22 +36,27 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     super.initState();
     titleController = TextEditingController();
     descriptionController = TextEditingController();
+    addressController = TextEditingController();
     titleFocusNode = FocusNode();
     descriptionFocusNode = FocusNode();
+    addressFocusNode = FocusNode();
   }
 
   @override
   void dispose() {
     titleController.dispose();
     descriptionController.dispose();
+    addressController.dispose();
     titleFocusNode.dispose();
     descriptionFocusNode.dispose();
+    addressFocusNode.dispose();
     super.dispose();
   }
 
   void _unfocusAll() {
     titleFocusNode.unfocus();
     descriptionFocusNode.unfocus();
+    addressFocusNode.unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
@@ -179,6 +188,68 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(context)!.eventLocation,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => _pickLocation(state.location),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: ColorsManager.blue,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: ColorsManager.blue,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.my_location,
+                                  color: ColorsManager.white,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  state.location?.detailedAddress ??
+                                      AppLocalizations.of(context)!
+                                          .chooseEventLocation,
+                                  style: Theme.of(context).textTheme.bodyLarge,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 16,
+                                color: ColorsManager.blue,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        AppLocalizations.of(context)!.address,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      CustomTextFormField(
+                        hintText: AppLocalizations.of(context)!.eventAddress,
+                        controller: addressController,
+                        focusNode: addressFocusNode,
+                        prefixIcon: const Icon(Icons.location_on_outlined),
+                      ),
                       const SizedBox(height: 24),
                       state.status == EventFormStatus.loading
                           ? const Center(child: CircularProgressIndicator())
@@ -198,6 +269,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                         ownerId: ownerId,
                                         title: titleController.text,
                                         description: descriptionController.text,
+                                        address: addressController.text,
                                       );
                                 }
                               },
@@ -236,5 +308,19 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     );
     _unfocusAll();
     if (pickedTime != null) cubit.setTime(pickedTime);
+  }
+
+  Future<void> _pickLocation(LocationEntity? currentLocation) async {
+    _unfocusAll();
+    final cubit = context.read<EventFormCubit>();
+    final result = await Navigator.pushNamed(
+      context,
+      RoutesManager.pickLocation,
+      arguments: currentLocation,
+    );
+    if (result is LocationEntity) {
+      cubit.setLocation(result);
+      addressController.text = result.detailedAddress;
+    }
   }
 }

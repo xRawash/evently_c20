@@ -58,6 +58,22 @@ import 'package:evently_app_abbas/features/main_layout/presentation/cubit/fav_cu
     as _i1020;
 import 'package:evently_app_abbas/features/main_layout/presentation/cubit/home_cubit.dart'
     as _i1019;
+import 'package:evently_app_abbas/features/main_layout/presentation/cubit/map_tab_cubit.dart'
+    as _i779;
+import 'package:evently_app_abbas/features/maps/data/data_sources/location_data_source.dart'
+    as _i484;
+import 'package:evently_app_abbas/features/maps/data/data_sources/location_data_source_impl.dart'
+    as _i880;
+import 'package:evently_app_abbas/features/maps/data/repositories/location_repository_impl.dart'
+    as _i430;
+import 'package:evently_app_abbas/features/maps/domain/repositories/location_repository.dart'
+    as _i941;
+import 'package:evently_app_abbas/features/maps/domain/use_cases/get_address_from_coordinates_use_case.dart'
+    as _i898;
+import 'package:evently_app_abbas/features/maps/domain/use_cases/get_current_location_use_case.dart'
+    as _i39;
+import 'package:evently_app_abbas/features/maps/presentation/cubit/location_picker_cubit.dart'
+    as _i11;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:google_sign_in/google_sign_in.dart' as _i116;
@@ -76,11 +92,31 @@ extension GetItInjectableX on _i174.GetIt {
       () => firebaseModule.firebaseFirestore,
     );
     gh.lazySingleton<_i116.GoogleSignIn>(() => firebaseModule.googleSignIn);
+    gh.lazySingleton<_i484.LocationDataSource>(
+      () => _i880.LocationDataSourceImpl(),
+    );
     gh.lazySingleton<_i629.AuthDataSource>(
       () => _i580.AuthFirestoreDataSourceImpl(
         gh<_i59.FirebaseAuth>(),
         gh<_i974.FirebaseFirestore>(),
         gh<_i116.GoogleSignIn>(),
+      ),
+    );
+    gh.lazySingleton<_i941.LocationRepository>(
+      () => _i430.LocationRepositoryImpl(gh<_i484.LocationDataSource>()),
+    );
+    gh.factory<_i898.GetAddressFromCoordinatesUseCase>(
+      () => _i898.GetAddressFromCoordinatesUseCase(
+        gh<_i941.LocationRepository>(),
+      ),
+    );
+    gh.factory<_i39.GetCurrentLocationUseCase>(
+      () => _i39.GetCurrentLocationUseCase(gh<_i941.LocationRepository>()),
+    );
+    gh.factory<_i11.LocationPickerCubit>(
+      () => _i11.LocationPickerCubit(
+        gh<_i39.GetCurrentLocationUseCase>(),
+        gh<_i898.GetAddressFromCoordinatesUseCase>(),
       ),
     );
     gh.lazySingleton<_i888.EventDataSource>(
@@ -151,6 +187,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1016.CreateEventUseCase>(),
         gh<_i801.UpdateEventUseCase>(),
         gh<_i194.DeleteEventUseCase>(),
+      ),
+    );
+    gh.factory<_i779.MapTabCubit>(
+      () => _i779.MapTabCubit(
+        gh<_i648.GetEventsStreamUseCase>(),
+        gh<_i39.GetCurrentLocationUseCase>(),
       ),
     );
     return this;
